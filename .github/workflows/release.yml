@@ -16,16 +16,13 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - name: Build
+      - name: Build and package
         run: |
           for arch in amd64 arm64; do
-            CGO_ENABLED=0 GOOS=linux GOARCH=$arch go build -o bedlock-linux-$arch .
-          done
-      - name: Package
-        run: |
-          for arch in amd64 arm64; do
-            tar -czf bedlock-linux-$arch.tar.gz bedlock-linux-$arch LICENSE README.md
-            rm bedlock-linux-$arch
+            mkdir -p dist/$arch
+            CGO_ENABLED=0 GOOS=linux GOARCH=$arch go build -o dist/$arch/bedlock .
+            cp LICENSE README.md dist/$arch/
+            tar -czf bedlock-linux-$arch.tar.gz -C dist/$arch bedlock LICENSE README.md
           done
           sha256sum bedlock-linux-*.tar.gz > checksums.txt
       - name: Publish
