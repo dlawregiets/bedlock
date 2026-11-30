@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070B14">
+<title>bedlock</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%230B1220'/%3E%3Crect x='16' y='40' width='88' height='40' rx='20' fill='none' stroke='%23F6F1E7' stroke-width='7'/%3E%3Ccircle cx='40' cy='60' r='14' fill='%23FFC857'/%3E%3Ccircle cx='46' cy='54' r='10' fill='%230B1220'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#070B14;--surface:#0D1424;--surface-2:#111A2E;--border:rgba(246,241,231,.10);
+  --text:#F6F1E7;--th-bg:#111A2E;--th-text:rgba(246,241,231,.40);--input-border:#2A3650;
+  --shadow:rgba(0,0,0,.5);
+  --primary:#FFC857;--primary-hover:#FFD27A;--primary-text:#0B1220;
+  --danger:#FF6B6B;--danger-hover:#FF8585;
+  --msg-err-bg:rgba(255,107,107,.12);--msg-err-text:#FF8E8E;--msg-err-bdr:rgba(255,107,107,.45);
+  --msg-info-bg:rgba(255,200,87,.10);--msg-info-text:#FFC857;--msg-info-bdr:rgba(255,200,87,.40)
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{color-scheme:dark}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 520px at 82% -12%,rgba(255,200,87,.08),transparent 60%),radial-gradient(700px 420px at 8% 4%,rgba(124,138,165,.10),transparent 62%),var(--bg);color:var(--text);line-height:1.5;padding:16px;font-size:16px;min-height:100vh}
+h1{font-size:1.5rem;letter-spacing:-.03em}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:16px}
+.header-left{display:flex;align-items:center;gap:10px}
+.header-left h1{margin-bottom:0}
+.brand-mark{width:36px;height:36px;flex:0 0 auto;display:block}
+.header-right{display:flex;align-items:center;gap:8px}
+.login-box{max-width:360px;margin:80px auto 0;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:28px;box-shadow:0 18px 50px var(--shadow)}
+.login-brand{display:flex;align-items:center;justify-content:center;gap:11px;margin-bottom:20px}
+.login-brand h1{font-size:1.6rem;margin:0}
+.login-mark{width:44px;height:44px}
+form{display:flex;flex-direction:column;gap:12px}
+input[type=password],input[type=text]{width:100%;padding:10px 12px;border:1px solid var(--input-border);border-radius:6px;font-size:1rem;background:var(--surface-2);color:var(--text)}
+input::placeholder{color:var(--th-text)}
+button{padding:10px 16px;border:none;border-radius:6px;font-size:.95rem;cursor:pointer;background:var(--surface-2);color:var(--text);min-height:44px}
+button.primary{background:var(--primary);color:var(--primary-text);font-weight:650}
+button.primary:hover{background:var(--primary-hover)}
+button.danger{background:var(--danger);color:#1A0B0B;font-weight:600}
+button.danger:hover{background:var(--danger-hover)}
+button:disabled{opacity:.6;cursor:not-allowed}
+.search-bar{margin-bottom:12px}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:0 12px 34px var(--shadow)}
+td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--border);font-size:.9rem}
+tr:last-child td{border-bottom:none}
+.msg{padding:10px 12px;border-radius:6px;margin-top:12px;font-size:.9rem}
+.msg.error{background:var(--msg-err-bg);color:var(--msg-err-text);border:1px solid var(--msg-err-bdr)}
+.msg.info{background:var(--msg-info-bg);color:var(--msg-info-text);border:1px solid var(--msg-info-bdr)}
+.spinner{text-align:center;padding:40px;color:var(--th-text)}
+code{font-family:SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:.85rem}
+@media(max-width:639px){
+  body{padding:12px}
+  h1{font-size:1.25rem}
+  .login-box{margin-top:40px;padding:20px}
+  table,tbody,td{display:block}
+  tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;background:var(--surface);border-radius:8px;padding:12px 16px;margin-bottom:8px;box-shadow:0 2px 8px var(--shadow)}
+  td{border:none;padding:0;font-size:.9rem;line-height:1.4}
+  td.client-alias{font-size:1rem;font-weight:600;flex:1}
+  td.client-class{font-size:.8rem;color:var(--text);opacity:.6}
+  td.client-action{width:100%;padding-top:4px}
+  td.client-action button{width:100%}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="bedlock-mark" viewBox="0 0 120 120">
+      <rect width="120" height="120" rx="28" fill="#0B1220"/>
+      <rect x="16" y="40" width="88" height="40" rx="20" fill="none" stroke="#F6F1E7" stroke-width="7"/>
+      <circle cx="40" cy="60" r="14" fill="#FFC857"/>
+      <circle cx="46" cy="54" r="10" fill="#0B1220"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="login-view" class="login-box">
+  <div class="login-brand">
+    <svg class="brand-mark login-mark" viewBox="0 0 120 120" aria-hidden="true"><use href="#bedlock-mark"/></svg>
+    <h1>bedlock</h1>
+  </div>
+  <form id="login-form">
+    <input type="password" id="password-input" placeholder="Password" autocomplete="current-password" required>
+    <button type="submit" class="primary" id="login-btn">Login</button>
+  </form>
+  <div id="login-error" class="msg error" hidden></div>
+</div>
+
+<div id="clients-view" hidden>
+  <header>
+    <div class="header-left">
+      <svg class="brand-mark" viewBox="0 0 120 120" aria-hidden="true"><use href="#bedlock-mark"/></svg>
+      <h1>bedlock</h1>
+    </div>
+    <div class="header-right">
+      <button id="logout-btn" class="danger">Logout</button>
+    </div>
+  </header>
+  <div class="search-bar">
+    <input type="text" id="search-input" placeholder="Search by alias..." autocomplete="off">
+  </div>
+  <table>
+    <tbody id="clients-tbody">
+      <tr><td colspan="3" class="spinner">Loading...</td></tr>
+    </tbody>
+  </table>
+  <div id="action-msg" hidden></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+var POLL_INTERVAL = 30000;
+var pollTimer = null;
+var clientsData = null;
+var searchQuery = '';
+
+var loginView = document.getElementById('login-view');
+var clientsView = document.getElementById('clients-view');
+var loginForm = document.getElementById('login-form');
+var passwordInput = document.getElementById('password-input');
+var loginBtn = document.getElementById('login-btn');
+var loginError = document.getElementById('login-error');
+var clientsTbody = document.getElementById('clients-tbody');
+var logoutBtn = document.getElementById('logout-btn');
+var actionMsg = document.getElementById('action-msg');
+var searchInput = document.getElementById('search-input');
+
+function getCSRFToken() {
+  var m = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]+)/);
+  return m ? m[1] : '';
+}
+
+function showLogin(msg) {
+  stopPoll();
+  loginView.hidden = false;
+  clientsView.hidden = true;
+  loginError.hidden = true;
+  if (msg) {
+    loginError.textContent = msg;
+    loginError.hidden = false;
+  }
+}
+
+function showClients() {
+  loginView.hidden = true;
+  clientsView.hidden = false;
+  loginError.hidden = true;
+  actionMsg.hidden = true;
+}
+
+function showActionMsg(text, type) {
+  var target = clientsView.hidden ? loginError : actionMsg;
+  target.className = 'msg ' + type;
+  target.textContent = text;
+  target.hidden = false;
+  if (target === actionMsg) {
+    setTimeout(function(){ actionMsg.hidden = true; }, 4000);
+  }
+}
+
+function esc(s) {
+  if (!s) return '';
+  var d = document.createElement('div');
+  d.appendChild(document.createTextNode(s));
+  return d.innerHTML;
+}
+
+function filterClients(data) {
+  if (!searchQuery) return data;
+  var q = searchQuery.toLowerCase();
+  return data.filter(function(c){ return (c.alias || '').toLowerCase().indexOf(q) !== -1; });
+}
+
+function sortClients(clients) {
+  if (!Array.isArray(clients)) return clients;
+  return clients.slice().sort(function(a, b) {
+    if (a.blocked !== b.blocked) return a.blocked ? -1 : 1;
+    return (a.alias || '').localeCompare(b.alias || '');
+  });
+}
+
+function renderClients(data) {
+  if (!Array.isArray(data) || data.length === 0) {
+    clientsTbody.innerHTML = '<tr><td colspan="3" class="spinner">No clients found</td></tr>';
+    return;
+  }
+  var filtered = filterClients(data);
+  if (filtered.length === 0) {
+    clientsTbody.innerHTML = '<tr><td colspan="3" class="spinner">No matching clients</td></tr>';
+    return;
+  }
+  var sorted = sortClients(filtered);
+  clientsTbody.innerHTML = sorted.map(function(c){
+    var actLbl = c.blocked ? 'Unblock' : 'Block';
+    var actCls = c.blocked ? 'danger' : 'primary';
+    return '<tr>' +
+      '<td class="client-alias">' + esc(c.alias) + '</td>' +
+      '<td class="client-class">' + esc(c.class) + '</td>' +
+      '<td class="client-action"><button class="' + actCls + '" data-mac="' + esc(c.mac) + '" data-blocked="' + c.blocked + '">' + actLbl + '</button></td>' +
+      '</tr>';
+  }).join('');
+  clientsTbody.querySelectorAll('button[data-mac]').forEach(function(btn){
+    btn.addEventListener('click', async function(){
+      var mac = btn.getAttribute('data-mac');
+      var blocked = btn.getAttribute('data-blocked') === 'true';
+      btn.disabled = true;
+      btn.textContent = '...';
+      var result = await apiPost('/api/block', { mac: mac, block: !blocked }, getCSRFToken());
+      if (result && result.ok) {
+        showActionMsg(blocked ? 'Unblocked ' + mac : 'Blocked ' + mac, 'info');
+      }
+      await loadClients();
+    });
+  });
+}
+
+async function apiGet(url) {
+  try {
+    var r = await fetch(url);
+    if (r.status === 401) { showLogin('Session expired. Please log in again.'); return null; }
+    if (!r.ok) { showActionMsg('Request failed: ' + r.status, 'error'); return null; }
+    return r.json();
+  } catch(e) {
+    showActionMsg('Network error', 'error');
+    return null;
+  }
+}
+
+async function apiPost(url, body, csrf) {
+  try {
+    var headers = {'Content-Type': 'application/json'};
+    if (csrf) headers['X-CSRF-Token'] = csrf;
+    var r = await fetch(url, { method: 'POST', headers: headers, body: body ? JSON.stringify(body) : undefined });
+    if (r.status === 401) { showLogin('Session expired. Please log in again.'); return null; }
+    if (r.status === 429) { showActionMsg('Rate limited. Please wait.', 'error'); return null; }
+    if (!r.ok) { showActionMsg('Request failed: ' + r.status, 'error'); return null; }
+    return r.json();
+  } catch(e) {
+    showActionMsg('Network error', 'error');
+    return null;
+  }
+}
+
+async function loadClients() {
+  var data = await apiGet('/api/clients');
+  if (data === null) return;
+  clientsData = data;
+  showClients();
+  renderClients(clientsData);
+}
+
+searchInput.addEventListener('input', function() {
+  searchQuery = searchInput.value;
+  if (clientsData) renderClients(clientsData);
+});
+
+loginForm.addEventListener('submit', async function(e) {
+  e.preventDefault();
+  var pw = passwordInput.value;
+  if (!pw) return;
+  loginBtn.disabled = true;
+  loginBtn.textContent = 'Logging in...';
+  try {
+    var r = await fetch('/login', { method: 'POST', headers: {'Content-Type':'application/x-www-form-urlencoded'}, body: 'password=' + encodeURIComponent(pw) });
+    if (r.ok) {
+      passwordInput.value = '';
+      await loadClients();
+      startPoll();
+    } else {
+      var data = r.status === 429 ? {error:'Too many attempts'} : await r.json().catch(function(){ return {}; });
+      showLogin(data.error || 'Login failed');
+    }
+  } catch(e) {
+    showLogin('Network error');
+  } finally {
+    loginBtn.disabled = false;
+    loginBtn.textContent = 'Login';
+  }
+});
+
+logoutBtn.addEventListener('click', async function() {
+  var result = await apiPost('/logout', null, getCSRFToken());
+  stopPoll();
+  if (!result) {
+    location.reload();
+    return;
+  }
+  if (result.auth === false) {
+    await loadClients();
+    startPoll();
+    return;
+  }
+  showLogin();
+});
+
+function startPoll() {
+  stopPoll();
+  pollTimer = setInterval(loadClients, POLL_INTERVAL);
+}
+
+function stopPoll() {
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+}
+
+async function init() {
+  clientsData = await apiGet('/api/clients');
+  if (clientsData !== null) {
+    showClients();
+    renderClients(clientsData);
+    fetch('/api/block', { method: 'GET' }).catch(function(){});
+    startPoll();
+  }
+}
+init();
+
+})();
+</script>
+</body>
+</html>

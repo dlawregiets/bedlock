@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">bedlock</title>
+  <desc id="desc">A night switch in the off position with a crescent moon in the knob.</desc>
+  <rect width="512" height="512" rx="116" fill="#0B1220"/>
+  <g transform="translate(40 40) scale(3.6)">
+    <rect x="16" y="40" width="88" height="40" rx="20" fill="none" stroke="#F6F1E7" stroke-width="7"/>
+    <circle cx="40" cy="60" r="14" fill="#FFC857"/>
+    <circle cx="46" cy="54" r="10" fill="#0B1220"/>
+  </g>
+</svg>
