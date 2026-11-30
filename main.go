@@ -147,7 +147,7 @@ func saveConfig(cfg Config) error {
 		return err
 	}
 	if err := os.Rename(tmp, configPath); err != nil {
-		os.Remove(tmp)
+		_ = os.Remove(tmp)
 		return err
 	}
 	configCache = cfg
@@ -525,7 +525,9 @@ func webUIHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	w.Write(data)
+	if _, err := w.Write(data); err != nil {
+		log.Printf("webui write: %v", err)
+	}
 }
 
 func clientsHandler(w http.ResponseWriter, r *http.Request) {
@@ -979,17 +981,17 @@ func installBinary(src, dst string) error {
 	if err != nil {
 		return fmt.Errorf("open %s: %w", src, err)
 	}
-	defer in.Close()
+	defer func() { _ = in.Close() }()
 
 	tmp, err := os.CreateTemp(filepath.Dir(dst), ".bedlock-*")
 	if err != nil {
 		return fmt.Errorf("create temp binary: %w", err)
 	}
 	tmpName := tmp.Name()
-	defer os.Remove(tmpName)
+	defer func() { _ = os.Remove(tmpName) }()
 
 	if _, err := io.Copy(tmp, in); err != nil {
-		tmp.Close()
+		_ = tmp.Close()
 		return fmt.Errorf("copy to %s: %w", tmpName, err)
 	}
 	if err := tmp.Close(); err != nil {
@@ -1062,7 +1064,7 @@ func main() {
 		case "install":
 			installFlags := flag.NewFlagSet("install", flag.ExitOnError)
 			binaryDir := installFlags.String("binary-path", "/usr/bin/", "directory to install the bedlock binary")
-			installFlags.Parse(os.Args[2:])
+			_ = installFlags.Parse(os.Args[2:]) // ExitOnError: errors already exit
 			if err := cmdInstall(*binaryDir); err != nil {
 				log.Fatal(err)
 			}
@@ -1070,7 +1072,7 @@ func main() {
 		case "uninstall":
 			uninstallFlags := flag.NewFlagSet("uninstall", flag.ExitOnError)
 			binaryDir := uninstallFlags.String("binary-path", "/usr/bin/", "directory the bedlock binary is installed in")
-			uninstallFlags.Parse(os.Args[2:])
+			_ = uninstallFlags.Parse(os.Args[2:]) // ExitOnError: errors already exit
 			if err := cmdUninstall(*binaryDir); err != nil {
 				log.Fatal(err)
 			}

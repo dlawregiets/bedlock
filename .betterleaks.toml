@@ -1,0 +1,7 @@
+[extend]
+useDefault = true
+
+# Fake passwords used as fixtures in main_test.go.
+[allowlist]
+description = "Test fixture credentials"
+regexes = ['''testpass''', '''correctpass''']
